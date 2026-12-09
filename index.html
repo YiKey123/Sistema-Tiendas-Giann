@@ -213,7 +213,7 @@
 
         <div class="editor-card">
           <h3>Administrar Sectores Existentes y Puntos de Precio</h3>
-          <p class="muted-text">Selecciona un sector para cambiar su foto, editar sus datos o colocar puntos de precio sobre la imagen.</p>
+          <p class="muted-text">Selecciona un sector para editar sus datos, cambiar su foto o colocar puntos de precio sobre la imagen.</p>
           <select id="manage-sector-select" class="input-control">
             <option value="">-- Selecciona un sector --</option>
           </select>
@@ -226,6 +226,25 @@
               </label>
               <button id="btn-delete-sector" class="btn btn-danger btn-sm">🗑️ Eliminar sector</button>
             </div>
+
+            <form id="form-edit-sector" class="editor-form" style="margin-top:0.85rem;">
+              <label>Nombre del sector:</label>
+              <input type="text" id="edit-sector-name-input" class="input-control" required />
+
+              <label>Descripción corta:</label>
+              <input type="text" id="edit-sector-desc-input" class="input-control" />
+
+              <label>Ubicación padre:</label>
+              <select id="edit-sector-parent-select" class="input-control"></select>
+
+              <label>Modo al tocar la foto:</label>
+              <select id="edit-sector-mode-select" class="input-control" required>
+                <option value="subsectors">Entrar a más secciones / muebles (Sin precio)</option>
+                <option value="products">Mostrar productos con precio tocables sobre la foto</option>
+              </select>
+
+              <button type="submit" class="btn btn-primary btn-sm">Guardar datos del sector</button>
+            </form>
 
             <!-- Editor de pines si el sector es tipo "products" -->
             <div id="pin-editor-box" class="pin-editor-box hidden">
