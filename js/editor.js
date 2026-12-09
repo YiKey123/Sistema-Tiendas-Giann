@@ -8,7 +8,7 @@ import {
   collection,
   uploadImageToCloudinary
 } from "./firebase-config.js";
-import { state, switchView, showToast, applyAppearanceConfig, DEFAULT_CONFIG } from "./state.js";
+import { state, switchView, showToast, applyAppearanceConfig } from "./state.js";
 
 let selectedManageSectorId = "";
 
@@ -171,6 +171,30 @@ function initSectorForms() {
     renderManageSectorWorkspace(selectedManageSectorId);
   });
 
+  // Guardar cambios de datos de un sector existente
+  document.getElementById("form-edit-sector")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!selectedManageSectorId) return;
+
+    const name = document.getElementById("edit-sector-name-input").value.trim();
+    const description = document.getElementById("edit-sector-desc-input").value.trim();
+    const parentId = document.getElementById("edit-sector-parent-select").value;
+    const mode = document.getElementById("edit-sector-mode-select").value;
+
+    try {
+      await updateDoc(doc(db, "sectors", selectedManageSectorId), {
+        name,
+        description,
+        parentId,
+        mode
+      });
+      showToast("✓ Datos del sector actualizados");
+    } catch (err) {
+      console.error(err);
+      showToast("Error al actualizar el sector");
+    }
+  });
+
   // Reemplazar foto manteniendo los pines existentes para reacomodar si hace falta
   document.getElementById("replace-sector-photo-input")?.addEventListener("change", async (e) => {
     const file = e.target.files[0];
@@ -233,6 +257,25 @@ function renderManageSectorWorkspace(sectorId) {
   if (!sector) return;
 
   workspace.classList.remove("hidden");
+
+  // Cargar datos actuales en el formulario de edición del sector
+  const editParentSel = document.getElementById("edit-sector-parent-select");
+  if (editParentSel) {
+    editParentSel.innerHTML = `<option value="ROOT">Inicio (Sector principal grande - Sin precio)</option>`;
+    state.sectors
+      .filter((s) => s.id !== sector.id && s.mode !== "products")
+      .forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `Dentro de: ${s.name}`;
+        editParentSel.appendChild(opt);
+      });
+    editParentSel.value = sector.parentId || "ROOT";
+  }
+
+  document.getElementById("edit-sector-name-input").value = sector.name || "";
+  document.getElementById("edit-sector-desc-input").value = sector.description || "";
+  document.getElementById("edit-sector-mode-select").value = sector.mode || "subsectors";
 
   if (sector.mode === "products") {
     pinBox.classList.remove("hidden");
