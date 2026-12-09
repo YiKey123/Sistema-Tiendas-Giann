@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo Visual de Tienda</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/editor.css" />
+</head>
+<body>
+  <!-- Botón discreto flotante para alternar Claro / Oscuro (local por dispositivo) -->
+  <button id="btn-theme-toggle" class="theme-toggle-btn" title="Cambiar modo claro/oscuro" aria-label="Cambiar tema">
+    🌙
+  </button>
+
+  <div id="app-container" class="app-wrapper">
+    <!-- ================= VISTA PRINCIPAL (INICIO) ================= -->
+    <main id="view-home" class="view active">
+      <!-- 1. LOGO FIJO (No editable desde el sistema) -->
+      <header class="store-header">
+        <div class="logo-wrapper">
+          <img
+            src="assets/logo.png"
+            alt="Logo de la tienda"
+            class="store-logo"
+            onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
+          />
+          <div id="logo-fallback" class="logo-fallback" style="display:none;">🍲</div>
+        </div>
+        <!-- 2. TÍTULO DEL SISTEMA (Editable) -->
+        <h1 id="system-title" class="system-title">Tienda de Ollas y Menaje</h1>
+        <p id="system-subtitle" class="system-subtitle">Explora nuestras secciones o busca un producto</p>
+      </header>
+
+      <!-- 3. BOTÓN DE CATÁLOGO / BUSCADOR GENERAL -->
+      <section class="home-actions-top">
+        <button id="btn-open-catalog-home" class="btn btn-primary btn-lg">
+          🔍 Buscar Productos / Catálogo General
+        </button>
+      </section>
+
+      <!-- 4. SECTORES RAÍZ (Espacios grandes sin precio) -->
+      <section class="sectors-section">
+        <div id="root-sectors-grid" class="sectors-grid">
+          <div class="loading-box">Cargando espacios de la tienda...</div>
+        </div>
+      </section>
+
+      <!-- 5. BOTÓN HISTORIAL / AUDITORÍA (Antes de Edición) -->
+      <section class="home-actions-bottom">
+        <button id="btn-open-history" class="btn btn-secondary">
+          🕒 Historial y Revisión de Fotos
+          <span id="history-badge" class="badge hidden">0</span>
+        </button>
+
+        <!-- 6. BOTÓN MODO EDICIÓN (Protegido con PIN de 4 dígitos) -->
+        <button id="btn-open-editor-auth" class="btn btn-outline">
+          🔒 Modo Edición
+        </button>
+
+        <!-- 7. QR DE PAGOS CON FECHA Y ACTUALIZACIÓN RÁPIDA -->
+        <div id="qr-home-card" class="qr-card">
+          <h3 class="qr-title">QR de Pagos</h3>
+          <div id="qr-image-container" class="qr-image-box">
+            <p class="muted-text">Aún no se ha cargado un QR de pago.</p>
+          </div>
+          <p id="qr-updated-date" class="qr-date">Sin fecha registrada</p>
+          <button id="btn-update-qr" class="btn btn-sm btn-secondary">
+            📷 Actualizar imagen de QR
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= VISTA DE EXPLORACIÓN DE NIVELES ================= -->
+    <main id="view-sector" class="view">
+      <!-- Miga de pan (Editable en color, tamaño, etc.) -->
+      <nav id="breadcrumb-bar" class="breadcrumb-bar" aria-label="Ruta de navegación"></nav>
+
+      <!-- Alerta de revisión si no se entró en X tiempo o foto desactualizada -->
+      <div id="sector-review-banner" class="review-banner hidden">
+        <div class="review-banner-info">
+          <span id="sector-traffic-dot" class="traffic-dot"></span>
+          <p id="sector-review-text">Este sector requiere revisión.</p>
+        </div>
+        <div class="review-banner-actions">
+          <button id="btn-banner-edit" class="btn btn-sm btn-primary">🔒 Ir a Edición</button>
+          <button id="btn-banner-dismiss" class="btn btn-sm btn-secondary">✓ No es necesario actualizar</button>
+        </div>
+      </div>
+
+      <!-- Botones de búsqueda dentro de cualquier nivel -->
+      <div class="sector-search-bar">
+        <button id="btn-sector-catalog-all" class="btn btn-secondary btn-sm">
+          📚 Catálogo General
+        </button>
+        <button id="btn-sector-catalog-subtree" class="btn btn-primary btn-sm">
+          🎯 Buscar en este sector y subniveles
+        </button>
+      </div>
+
+      <div class="sector-header-info">
+        <h2 id="current-sector-title">Sector</h2>
+        <p id="current-sector-desc" class="muted-text"></p>
+      </div>
+
+      <!-- Contenido dinámico: Subsectores (sin precio) O Mapa Interactivo con Precios -->
+      <div id="sector-content-area"></div>
+    </main>
+
+    <!-- ================= VISTA DE CATÁLOGO Y BÚSQUEDA ================= -->
+    <main id="view-catalog" class="view">
+      <div class="catalog-top-bar">
+        <button id="btn-close-catalog" class="btn btn-secondary btn-sm">← Volver</button>
+        <h2 id="catalog-view-title">Catálogo de Productos</h2>
+      </div>
+
+      <!-- Controles de búsqueda, filtros y orden -->
+      <div class="catalog-filters-box">
+        <input
+          type="search"
+          id="catalog-search-input"
+          class="input-control"
+          placeholder="Buscar por código, nombre, color, tamaño, acabado..."
+        />
+
+        <div class="filters-row">
+          <select id="filter-type" class="input-control">
+            <option value="">Todos los tipos</option>
+          </select>
+          <select id="filter-color" class="input-control">
+            <option value="">Cualquier color/etiqueta</option>
+          </select>
+          <select id="filter-finish" class="input-control">
+            <option value="">Cualquier acabado</option>
+          </select>
+          <select id="filter-hardness" class="input-control">
+            <option value="">Cualquier dureza</option>
+          </select>
+          <select id="sort-order" class="input-control">
+            <option value="alpha-asc">Orden: A → Z</option>
+            <option value="alpha-desc">Orden: Z → A</option>
+            <option value="price-asc">Precio: Menor a Mayor</option>
+            <option value="price-desc">Precio: Mayor a Menor</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Lista agrupada alfabéticamente por tipo de producto -->
+      <div id="catalog-groups-container" class="catalog-groups"></div>
+    </main>
+
+    <!-- ================= VISTA DE HISTORIAL Y SEMÁFORO ================= -->
+    <main id="view-history" class="view">
+      <div class="catalog-top-bar">
+        <button id="btn-close-history" class="btn btn-secondary btn-sm">← Volver al Inicio</button>
+        <h2>Historial y Semáforo de Actualizaciones</h2>
+      </div>
+      <p class="muted-text">
+        Revisa qué sectores o fotos llevan tiempo sin visitarse ni actualizarse.
+      </p>
+      <div id="history-list-container" class="history-list"></div>
+    </main>
+
+    <!-- ================= VISTA MODO EDICIÓN ================= -->
+    <main id="view-editor" class="view">
+      <div class="editor-top-bar">
+        <div>
+          <h2>⚙️ Modo Edición</h2>
+          <span class="badge badge-warn">Cambios en tiempo real</span>
+        </div>
+        <button id="btn-exit-editor" class="btn btn-danger btn-sm">Salir de Edición</button>
+      </div>
+
+      <!-- Pestañas del Modo Edición -->
+      <div class="editor-tabs">
+        <button class="editor-tab active" data-tab="tab-sectors">1. Sectores y Fotos</button>
+        <button class="editor-tab" data-tab="tab-products">2. Productos y Tipos</button>
+        <button class="editor-tab" data-tab="tab-appearance">3. Apariencia y Textos</button>
+        <button class="editor-tab" data-tab="tab-security">4. Seguridad y Tiempos</button>
+      </div>
+
+      <!-- TAB 1: SECTORES Y PUNTOS CON PRECIO -->
+      <section id="tab-sectors" class="editor-tab-panel active">
+        <div class="editor-card">
+          <h3>Agregar Nuevo Sector / Espacio</h3>
+          <form id="form-add-sector" class="editor-form">
+            <label>Ubicación padre (dónde estará este espacio):</label>
+            <select id="sector-parent-select" class="input-control">
+              <option value="ROOT">Inicio (Sector principal grande - Sin precio)</option>
+            </select>
+
+            <label>Nombre del sector o mueble:</label>
+            <input type="text" id="sector-name-input" class="input-control" placeholder="Ej: Tienda Ollas, Vitrina Central..." required />
+
+            <label>Descripción corta (opcional):</label>
+            <input type="text" id="sector-desc-input" class="input-control" placeholder="Ej: Ollas de acero quirúrgico y aluminio" />
+
+            <label>¿Qué hará esta foto al tocarla?</label>
+            <select id="sector-mode-select" class="input-control" required>
+              <option value="subsectors">Entrar a más secciones / muebles (Sin precio)</option>
+              <option value="products">Mostrar productos con precio tocables sobre la foto</option>
+            </select>
+
+            <label>Foto del sector / mueble:</label>
+            <input type="file" id="sector-photo-input" accept="image/*" class="input-control" required />
+
+            <button type="submit" class="btn btn-primary">Guardar Sector</button>
+          </form>
+        </div>
+
+        <div class="editor-card">
+          <h3>Administrar Sectores Existentes y Puntos de Precio</h3>
+          <p class="muted-text">Selecciona un sector para cambiar su foto, editar sus datos o colocar puntos de precio sobre la imagen.</p>
+          <select id="manage-sector-select" class="input-control">
+            <option value="">-- Selecciona un sector --</option>
+          </select>
+
+          <div id="manage-sector-workspace" class="hidden">
+            <div class="editor-inline-actions">
+              <label class="btn btn-secondary btn-sm">
+                📷 Cambiar foto de este sector
+                <input type="file" id="replace-sector-photo-input" accept="image/*" hidden />
+              </label>
+              <button id="btn-delete-sector" class="btn btn-danger btn-sm">🗑️ Eliminar sector</button>
+            </div>
+
+            <!-- Editor de pines si el sector es tipo "products" -->
+            <div id="pin-editor-box" class="pin-editor-box hidden">
+              <h4>Colocar Productos con Precio en la Foto</h4>
+              <p class="muted-text">1. Elige un producto abajo. 2. Toca el lugar exacto en la foto donde está ubicado.</p>
+              <select id="pin-product-select" class="input-control">
+                <option value="">-- Selecciona producto a ubicar --</option>
+              </select>
+              <div id="pin-canvas-wrapper" class="pin-canvas-wrapper">
+                <img id="pin-canvas-img" src="" alt="Vista de edición de pines" />
+                <div id="pin-markers-layer"></div>
+              </div>
+              <div id="pin-list-summary" class="pin-list-summary"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PRODUCTOS Y TIPOS -->
+      <section id="tab-products" class="editor-tab-panel">
+        <div class="editor-card">
+          <h3>Tipos de Producto (Categorías del Catálogo)</h3>
+          <form id="form-add-type" class="inline-form">
+            <input type="text" id="new-type-input" class="input-control" placeholder="Ej: Ollas, Sartenes, Cubiertos..." required />
+            <button type="submit" class="btn btn-secondary">Agregar Tipo</button>
+          </form>
+          <div id="types-tags-list" class="tags-list"></div>
+        </div>
+
+        <div class="editor-card">
+          <h3 id="product-form-title">Agregar / Editar Producto</h3>
+          <form id="form-save-product" class="editor-form">
+            <input type="hidden" id="prod-id-hidden" />
+
+            <label>Tipo de producto:</label>
+            <select id="prod-type-select" class="input-control" required></select>
+
+            <label>Nombre del producto:</label>
+            <input type="text" id="prod-name-input" class="input-control" placeholder="Ej: Olla Acero N° 24" required />
+
+            <label>Precio (Bs.):</label>
+            <input type="number" step="0.01" id="prod-price-input" class="input-control" placeholder="Ej: 185.00" required />
+
+            <label>Código (opcional si no tiene):</label>
+            <input type="text" id="prod-code-input" class="input-control" placeholder="Ej: TR-2401" />
+
+            <div class="grid-2-cols">
+              <div>
+                <label>Color / Etiqueta:</label>
+                <input type="text" id="prod-color-input" class="input-control" placeholder="Ej: Etiqueta Roja / Negro" />
+              </div>
+              <div>
+                <label>Tamaño / Medida:</label>
+                <input type="text" id="prod-size-input" class="input-control" placeholder="Ej: 24 cm / 5 Litros" />
+              </div>
+            </div>
+
+            <div class="grid-2-cols">
+              <div>
+                <label>Tipo de acabado:</label>
+                <input type="text" id="prod-finish-input" class="input-control" placeholder="Ej: Antiadherente, Acero..." />
+              </div>
+              <div>
+                <label>Dureza / Grosor:</label>
+                <input type="text" id="prod-hardness-input" class="input-control" placeholder="Ej: Pesada, Triple fondo..." />
+              </div>
+            </div>
+
+            <label>Descripción adicional:</label>
+            <textarea id="prod-desc-input" class="input-control" rows="2" placeholder="Detalles extra, compatibilidad con inducción, etc."></textarea>
+
+            <label>Foto individual del producto:</label>
+            <input type="file" id="prod-photo-input" accept="image/*" class="input-control" />
+
+            <div class="editor-inline-actions">
+              <button type="submit" class="btn btn-primary">Guardar Producto</button>
+              <button type="button" id="btn-reset-prod-form" class="btn btn-secondary">Limpiar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="editor-card">
+          <h3>Lista de Productos Registrados</h3>
+          <div id="editor-products-list" class="editor-products-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: APARIENCIA, TEXTOS Y VISTA PREVIA EN TIEMPO REAL -->
+      <section id="tab-appearance" class="editor-tab-panel">
+        <div class="editor-card">
+          <h3>Personalización Visual (Con Vista Previa en Vivo)</h3>
+          <div class="editor-form">
+            <label>Título principal del sistema:</label>
+            <input type="text" id="cfg-title-input" class="input-control" />
+
+            <label>Subtítulo de bienvenida:</label>
+            <input type="text" id="cfg-subtitle-input" class="input-control" />
+
+            <label>Tamaño de letra general (<span id="font-size-val">16</span> px):</label>
+            <input type="range" id="cfg-font-size" min="13" max="22" value="16" />
+
+            <label>Tamaño de letra de la miga de pan (<span id="breadcrumb-size-val">14</span> px):</label>
+            <input type="range" id="cfg-breadcrumb-size" min="12" max="20" value="14" />
+
+            <div class="grid-2-cols">
+              <div>
+                <label>Color de fondo (Modo Claro):</label>
+                <input type="color" id="cfg-bg-light" value="#f5f7fa" />
+              </div>
+              <div>
+                <label>Color de botones principales:</label>
+                <input type="color" id="cfg-btn-primary" value="#0f766e" />
+              </div>
+            </div>
+
+            <div class="grid-2-cols">
+              <div>
+                <label>Color de texto en botones:</label>
+                <input type="color" id="cfg-btn-text" value="#ffffff" />
+              </div>
+              <div>
+                <label>Color de la miga de pan:</label>
+                <input type="color" id="cfg-breadcrumb-color" value="#0f766e" />
+              </div>
+            </div>
+
+            <label>Disposición de tarjetas de sectores:</label>
+            <select id="cfg-layout-grid" class="input-control">
+              <option value="grid">Cuadrícula adaptativa (2 o 3 columnas)</option>
+              <option value="list">Lista vertical grande (1 columna)</option>
+            </select>
+
+            <!-- Caja de Vista Previa en Tiempo Real -->
+            <div id="live-preview-box" class="live-preview-box">
+              <small>Vista previa en tiempo real:</small>
+              <div id="preview-breadcrumb" class="preview-breadcrumb">Inicio &gt; Tienda Ollas &gt; Estante 1</div>
+              <h4 id="preview-title-text">Tienda de Ollas y Menaje</h4>
+              <button type="button" id="preview-sample-btn" class="btn">Botón de Ejemplo</button>
+            </div>
+
+            <div class="editor-inline-actions">
+              <button type="button" id="btn-save-appearance" class="btn btn-primary">Guardar Apariencia</button>
+              <button type="button" id="btn-reset-appearance" class="btn btn-secondary">Restaurar Valores</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SEGURIDAD (PIN) Y SEMÁFORO DE TIEMPO -->
+      <section id="tab-security" class="editor-tab-panel">
+        <div class="editor-card">
+          <h3>Cambiar Contraseña (PIN de 4 dígitos)</h3>
+          <form id="form-change-pin" class="editor-form">
+            <label>Nuevo PIN de 4 dígitos:</label>
+            <input type="password" id="new-pin-input" maxlength="4" pattern="\d{4}" inputmode="numeric" class="input-control" placeholder="Ej: 4829" required />
+            <button type="submit" class="btn btn-primary">Actualizar PIN</button>
+          </form>
+        </div>
+
+        <div class="editor-card">
+          <h3>Configuración de Alertas y Semáforo</h3>
+          <form id="form-save-timers" class="editor-form">
+            <label>Días sin entrar a un sector para mostrar aviso:</label>
+            <input type="number" id="cfg-visit-days" min="1" max="365" class="input-control" value="15" required />
+
+            <label>Semáforo Amarillo (días sin actualizar foto):</label>
+            <input type="number" id="cfg-warn-days" min="1" max="365" class="input-control" value="15" required />
+
+            <label>Semáforo Rojo (días urgentes sin actualizar foto):</label>
+            <input type="number" id="cfg-danger-days" min="2" max="365" class="input-control" value="30" required />
+
+            <button type="submit" class="btn btn-primary">Guardar Tiempos</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= MODAL: VERIFICACIÓN PIN 4 DÍGITOS ================= -->
+  <div id="modal-pin" class="modal hidden">
+    <div class="modal-content modal-sm">
+      <h3>🔒 Verificación de Seguridad</h3>
+      <p class="muted-text">Ingresa el PIN de 4 dígitos para acceder:</p>
+      <input
+        type="password"
+        id="pin-verify-input"
+        maxlength="4"
+        inputmode="numeric"
+        class="input-control pin-input"
+        placeholder="••••"
+      />
+      <p id="pin-error-msg" class="error-text hidden">PIN incorrecto. Intenta de nuevo.</p>
+      <div class="modal-actions">
+        <button id="btn-cancel-pin" class="btn btn-secondary">Cancelar</button>
+        <button id="btn-confirm-pin" class="btn btn-primary">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: DETALLE COMPLETO DEL PRODUCTO ================= -->
+  <div id="modal-product-detail" class="modal hidden">
+    <div class="modal-content">
+      <button id="btn-close-product-modal" class="modal-close-x">✕</button>
+      <div id="product-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ACTUALIZAR QR DE PAGO ================= -->
+  <div id="modal-qr-upload" class="modal hidden">
+    <div class="modal-content modal-sm">
+      <h3>📷 Actualizar QR de Pagos</h3>
+      <p class="muted-text">Selecciona la nueva imagen del código QR (requiere PIN de seguridad):</p>
+      <input type="password" id="qr-pin-input" maxlength="4" inputmode="numeric" class="input-control" placeholder="PIN de 4 dígitos" />
+      <input type="file" id="qr-file-input" accept="image/*" class="input-control" />
+      <div class="modal-actions">
+        <button id="btn-cancel-qr" class="btn btn-secondary">Cancelar</button>
+        <button id="btn-save-qr" class="btn btn-primary">Subir Nuevo QR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast-notification" class="toast hidden"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
