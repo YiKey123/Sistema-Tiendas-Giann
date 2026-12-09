@@ -1,0 +1,438 @@
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1.15rem;
+  border-radius: var(--radius);
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+  text-align: center;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+}
+
+.btn-secondary {
+  background-color: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--text-color);
+  border: 1.5px solid var(--border-color);
+}
+
+.btn-danger {
+  background-color: var(--danger-color);
+  color: #ffffff;
+}
+
+.btn-lg {
+  width: 100%;
+  padding: 0.95rem 1.25rem;
+  font-size: 1.05rem;
+}
+
+.btn-sm {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.88rem;
+}
+
+.home-actions-top {
+  margin: 0.75rem 0 1.25rem;
+}
+
+.home-actions-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1.75rem;
+}
+
+/* Cuadrícula de Sectores (Espacios sin precio) */
+.sectors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.sectors-grid.list-mode {
+  grid-template-columns: 1fr;
+}
+
+.sector-card {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  position: relative;
+}
+
+.sector-card:hover {
+  transform: translateY(-2px);
+}
+
+.sector-card-img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  display: block;
+}
+
+.sector-card-body {
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sector-card-title {
+  font-weight: 700;
+  font-size: 1.08rem;
+}
+
+.sector-pill {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sector-pill.sub {
+  background: rgba(15, 118, 110, 0.14);
+  color: var(--btn-primary-bg);
+}
+
+.sector-pill.prod {
+  background: rgba(217, 119, 6, 0.16);
+  color: var(--warn-color);
+}
+
+/* Miga de pan (Breadcrumb) */
+.breadcrumb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  margin-bottom: 0.85rem;
+  font-size: var(--breadcrumb-size);
+}
+
+.breadcrumb-item {
+  color: var(--breadcrumb-color);
+  font-weight: 600;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-size: inherit;
+}
+
+.breadcrumb-item:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-sep {
+  color: var(--muted-color);
+}
+
+/* Banner de revisión / semáforo */
+.review-banner {
+  background: var(--surface-color);
+  border-left: 5px solid var(--warn-color);
+  border-top: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 0.85rem;
+  margin-bottom: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.review-banner-info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.review-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.traffic-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--ok-color);
+}
+
+.traffic-dot.warn { background: var(--warn-color); }
+.traffic-dot.danger { background: var(--danger-color); }
+
+/* Vista de Sector con Productos y Precios destacados */
+.sector-search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.sector-header-info {
+  margin-bottom: 0.85rem;
+}
+
+.interactive-photo-box {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: #000;
+}
+
+.interactive-photo-box img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.price-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #facc15;
+  color: #111827;
+  border: 2px solid #111827;
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  font-weight: 800;
+  font-size: 0.9rem;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.price-hotspot:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+/* Catálogo */
+.catalog-top-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.catalog-filters-box {
+  background: var(--surface-color);
+  padding: 0.9rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.filters-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.5rem;
+}
+
+.input-control {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-size: 0.95rem;
+}
+
+.catalog-group-section {
+  margin-bottom: 1.5rem;
+}
+
+.catalog-group-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--btn-primary-bg);
+  margin-bottom: 0.75rem;
+}
+
+.catalog-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.product-card {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.product-card-img {
+  width: 100%;
+  height: 165px;
+  object-fit: cover;
+  background: var(--bg-color);
+}
+
+.product-card-body {
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1;
+}
+
+.product-price-tag {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--btn-primary-bg);
+}
+
+.product-meta-list {
+  font-size: 0.84rem;
+  color: var(--muted-color);
+  list-style: none;
+}
+
+/* QR de Pagos */
+.qr-card {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+.qr-image-box {
+  margin: 0.75rem auto;
+  max-width: 230px;
+}
+
+.qr-image-box img {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+}
+
+.qr-date {
+  font-size: 0.85rem;
+  color: var(--muted-color);
+  margin-bottom: 0.65rem;
+}
+
+/* Modales y Toast */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: var(--surface-color);
+  color: var(--text-color);
+  border-radius: var(--radius);
+  padding: 1.35rem;
+  width: 100%;
+  max-width: 480px;
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-sm {
+  max-width: 360px;
+}
+
+.modal-close-x {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  color: var(--muted-color);
+  cursor: pointer;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.pin-input {
+  text-align: center;
+  font-size: 1.6rem;
+  letter-spacing: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.badge {
+  background: var(--danger-color);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.78rem;
+}
+
+.badge-warn {
+  background: var(--warn-color);
+}
+
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #111827;
+  color: #fff;
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  z-index: 1100;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
